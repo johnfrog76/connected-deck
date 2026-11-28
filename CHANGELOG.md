@@ -47,6 +47,13 @@ nothing and something stopped being broken.
   of step. Sound and voice now live only in the speaker-notes window; the
   room's bar keeps Exit, paging, the notes button and fullscreen.
 
+- **The copy column no longer scrolls by 40px on a wide screen.** The trailer's
+  and the starter deck's `CopyPanel` filled the column's height and added 40px
+  of padding above and below, so the column overflowed and drew a scrollbar
+  where classic scrollbars show. Both now size `border-box`; copy keeps its place.
+  A deck copied from the starter before this change can add
+  `boxSizing: "border-box"` to its own `CopyPanel`.
+
 ## [0.2.0] - 2026-10-28
 
 ### Added
