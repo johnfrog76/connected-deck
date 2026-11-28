@@ -2703,7 +2703,7 @@ function Lead({ children }: { children: ReactNode }) {
 
 function CopyPanel({ children }: { children: ReactNode }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", height: "100%", padding: "40px 88px 40px 48px" }}>
+    <div style={{ boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "center", height: "100%", padding: "40px 88px 40px 48px" }}>
       {children}
     </div>
   );
