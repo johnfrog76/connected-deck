@@ -17,7 +17,12 @@ import {
   SpeakerOffRegular,
 } from "@fluentui/react-icons";
 import { AudiobookTransport } from "./AudiobookTransport";
-import { NAV_BG, BORDER, type DeckChromeProps } from "./deckChromeShared";
+import {
+  NAV_BG,
+  BORDER,
+  useFullscreenSupported,
+  type DeckChromeProps,
+} from "./deckChromeShared";
 import {
   CLOSE_SETTINGS_LABEL,
   EXIT_DECK_LABEL,
@@ -26,7 +31,9 @@ import {
 } from "./narrationConstants";
 import {
   RING_SIZE,
+  TOUCH_ARROW_FONT_SIZE,
   TOUCH_ARROW_WIDTH,
+  TOUCH_EXIT_FONT_SIZE,
   TOUCH_TARGET,
   VIEWER_BAR_COLUMNS,
   counterWidth,
@@ -68,11 +75,19 @@ const TOUCH = { minHeight: `${TOUCH_TARGET}px`, minWidth: `${TOUCH_TARGET}px` } 
 // bigger glyph than the square minimum. Thin chevrons rather than ← →: either
 // side of the ring they read as quiet skip marks, and the ring stays the
 // heaviest thing in the middle.
-const TOUCH_PAGE = { ...TOUCH, minWidth: `${TOUCH_ARROW_WIDTH}px`, fontSize: "20px" } as const;
+const TOUCH_PAGE = {
+  ...TOUCH,
+  minWidth: `${TOUCH_ARROW_WIDTH}px`,
+  fontSize: `${TOUCH_ARROW_FONT_SIZE}px`,
+} as const;
 // Exit's glyph is bare TEXT, not an icon component, so a 44px box left it
-// drawing a ~14px ✕ floating in a big empty target. Sized to match the arrows
-// so the bar's glyphs agree.
-const TOUCH_EXIT = { ...TOUCH, fontSize: "20px", lineHeight: 1 } as const;
+// drawing a ~14px ✕ floating in a big empty target. Sized slightly larger than
+// the chevrons so the escape control stands out.
+const TOUCH_EXIT = {
+  ...TOUCH,
+  fontSize: `${TOUCH_EXIT_FONT_SIZE}px`,
+  lineHeight: 1,
+} as const;
 
 export function DeckChromeViewer({
   slideIndex,
@@ -89,6 +104,7 @@ export function DeckChromeViewer({
   onSettingsOpenChange,
 }: DeckChromeProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const fullscreenSupported = useFullscreenSupported();
   const buttonSize = compact ? "medium" : "small";
 
   // One place that both moves the sheet and tells the player, so the two can't
@@ -224,7 +240,7 @@ export function DeckChromeViewer({
               style={compact ? TOUCH : undefined}
             />
           )}
-          {!compact && (
+          {!compact && fullscreenSupported && (
             <Button
               size="small"
               appearance="subtle"

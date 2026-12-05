@@ -1,5 +1,14 @@
+import { useState } from "react";
 import type { Slide } from "../decks/types";
 import type { VoiceAvailability } from "./voiceCoverage";
+
+/** Whether the browser exposes the Fullscreen API, checked once per mount. */
+export function useFullscreenSupported(): boolean {
+  const [supported] = useState(
+    () => typeof document !== "undefined" && !!document.fullscreenEnabled,
+  );
+  return supported;
+}
 
 // What the two bars agree on. DeckChromePresenter and DeckChromeViewer are
 // written for genuinely different jobs — someone presenting with every control

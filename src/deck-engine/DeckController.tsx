@@ -39,7 +39,9 @@ export function useDeckController(
   const [slideIndex, setSlideIndex] = useState(() =>
     Math.min(Math.max(0, initialSlideIndex), Math.max(0, slides.length - 1)),
   );
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(
+    () => typeof document !== "undefined" && !!document.fullscreenElement,
+  );
   const channelRef = useRef<BroadcastChannel | null>(null);
 
   const goNext = useCallback(
@@ -49,10 +51,11 @@ export function useDeckController(
   const goPrev = useCallback(() => setSlideIndex((i) => Math.max(0, i - 1)), []);
 
   const toggleFullscreen = useCallback(() => {
+    if (typeof document === "undefined" || !document.fullscreenEnabled) return;
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+      document.documentElement.requestFullscreen?.()?.catch(() => {});
     } else {
-      document.exitFullscreen().catch(() => {});
+      document.exitFullscreen?.()?.catch(() => {});
     }
   }, []);
 
