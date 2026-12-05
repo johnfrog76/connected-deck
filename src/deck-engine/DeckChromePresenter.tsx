@@ -4,9 +4,10 @@ import {
   NAV_BG,
   BORDER,
   openNotesWindow,
+  useFullscreenSupported,
   type DeckChromeProps,
 } from "./deckChromeShared";
-import { OPEN_NOTES_LABEL } from "./narrationConstants";
+import { EXIT_DECK_LABEL, OPEN_NOTES_LABEL } from "./narrationConstants";
 
 // The presenter's bar, Podium mode's. Exit, previous, the
 // counter, next, the notes, fullscreen. Sound and the voice are NOT here: they
@@ -35,6 +36,8 @@ export function DeckChromePresenter({
   hasNotesSurface = true,
   notesUrlBase = "/deck",
 }: DeckChromeProps) {
+  const fullscreenSupported = useFullscreenSupported();
+
   return (
     <div
       data-bar="presenter"
@@ -50,7 +53,12 @@ export function DeckChromePresenter({
       }}
     >
       {/* Left: exit */}
-      <Button size="small" appearance="subtle" onClick={onExit}>
+      <Button
+        size="small"
+        appearance="subtle"
+        onClick={onExit}
+        aria-label={EXIT_DECK_LABEL}
+      >
         ✕ Exit
       </Button>
 
@@ -92,14 +100,16 @@ export function DeckChromePresenter({
             onClick={() => openNotesWindow(notesUrlBase, deckId, slideIndex)}
           />
         )}
-        <Button
-          size="small"
-          appearance="subtle"
-          title={isFullscreen ? "Exit fullscreen (F)" : "Fullscreen (F)"}
-          onClick={toggleFullscreen}
-        >
-          {isFullscreen ? "⊡" : "⛶"}
-        </Button>
+        {fullscreenSupported && (
+          <Button
+            size="small"
+            appearance="subtle"
+            title={isFullscreen ? "Exit fullscreen (F)" : "Fullscreen (F)"}
+            onClick={toggleFullscreen}
+          >
+            {isFullscreen ? "⊡" : "⛶"}
+          </Button>
+        )}
       </div>
     </div>
   );

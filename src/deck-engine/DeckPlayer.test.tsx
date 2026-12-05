@@ -1641,3 +1641,112 @@ describe("DeckPlayer — the settings sheet's keys are its own", () => {
     expect(where()).toBe("/launch");
   });
 });
+
+describe("DeckPlayer — fullscreen availability, presenter names, and compact glyph sizes", () => {
+  const originalFullscreenEnabled = Object.getOwnPropertyDescriptor(
+    document,
+    "fullscreenEnabled",
+  );
+  const originalFullscreenElement = Object.getOwnPropertyDescriptor(
+    document,
+    "fullscreenElement",
+  );
+  const originalRequestFullscreen = document.documentElement.requestFullscreen;
+
+  afterEach(() => {
+    if (originalFullscreenEnabled) {
+      Object.defineProperty(document, "fullscreenEnabled", originalFullscreenEnabled);
+    } else {
+      delete (document as unknown as Record<string, unknown>).fullscreenEnabled;
+    }
+    if (originalFullscreenElement) {
+      Object.defineProperty(document, "fullscreenElement", originalFullscreenElement);
+    } else {
+      delete (document as unknown as Record<string, unknown>).fullscreenElement;
+    }
+    document.documentElement.requestFullscreen = originalRequestFullscreen;
+  });
+
+  it("at wide width without Fullscreen API, neither bar shows fullscreen and F does nothing", () => {
+    Object.defineProperty(document, "fullscreenEnabled", {
+      configurable: true,
+      value: false,
+    });
+    const requestSpy = jest.fn(() => Promise.resolve());
+    document.documentElement.requestFullscreen = requestSpy;
+
+    const { unmount } = mountPlayer("audience");
+    expect(screen.queryByTitle(/Fullscreen/i)).toBeNull();
+    act(() => {
+      fireEvent.keyDown(window, { key: "f" });
+      fireEvent.keyDown(window, { key: "F" });
+    });
+    expect(requestSpy).not.toHaveBeenCalled();
+    unmount();
+
+    mountPlayer("presenter");
+    expect(screen.queryByTitle(/Fullscreen/i)).toBeNull();
+    act(() => {
+      fireEvent.keyDown(window, { key: "F" });
+    });
+    expect(requestSpy).not.toHaveBeenCalled();
+  });
+
+  it("at wide width with Fullscreen API, both bars show fullscreen", () => {
+    Object.defineProperty(document, "fullscreenEnabled", {
+      configurable: true,
+      value: true,
+    });
+
+    const { unmount } = mountPlayer("audience");
+    expect(screen.getByTitle("Fullscreen (F)")).toBeTruthy();
+    unmount();
+
+    mountPlayer("presenter");
+    expect(screen.getByTitle("Fullscreen (F)")).toBeTruthy();
+  });
+
+  it("starts isFullscreen from document.fullscreenElement", () => {
+    Object.defineProperty(document, "fullscreenEnabled", {
+      configurable: true,
+      value: true,
+    });
+    Object.defineProperty(document, "fullscreenElement", {
+      configurable: true,
+      value: document.documentElement,
+    });
+
+    mountPlayer("audience");
+    expect(screen.getByTitle("Exit fullscreen (F)")).toBeTruthy();
+  });
+
+  it("every presenter-bar button has an accessible name", () => {
+    Object.defineProperty(document, "fullscreenEnabled", {
+      configurable: true,
+      value: true,
+    });
+    mountPlayer("presenter");
+
+    const exitBtn = screen.getByLabelText("Exit deck");
+    expect(exitBtn).toBeTruthy();
+
+    const buttons = screen.getAllByRole("button");
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) {
+      const name =
+        button.getAttribute("aria-label") ||
+        button.getAttribute("title") ||
+        button.textContent?.trim();
+      expect(name).toBeTruthy();
+    }
+  });
+
+  it("compact bar sizes Exit ✕ at 22px and chevrons at 18px", () => {
+    setViewport("compact");
+    mountPlayer("audience");
+
+    expect(screen.getByLabelText("Exit deck").style.fontSize).toBe("22px");
+    expect(screen.getByLabelText("Previous slide").style.fontSize).toBe("18px");
+    expect(screen.getByLabelText("Next slide").style.fontSize).toBe("18px");
+  });
+});

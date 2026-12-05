@@ -33,6 +33,10 @@ export function viewerBarGap(compact: boolean): number {
 export const TOUCH_TARGET = 44;
 /** The phone's paging arrows: the most-pressed controls, a little wider. */
 export const TOUCH_ARROW_WIDTH = 48;
+/** Compact Exit glyph size — slightly larger so the escape control stands out. */
+export const TOUCH_EXIT_FONT_SIZE = 22;
+/** Compact paging chevron size — slightly smaller than Exit so Exit leads visually. */
+export const TOUCH_ARROW_FONT_SIZE = 18;
 /** The play ring's diameter (AudiobookTransport's default). */
 export const RING_SIZE = 48;
 /** The slide counter's box, phone and desktop. */
