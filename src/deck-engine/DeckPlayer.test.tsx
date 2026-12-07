@@ -1641,3 +1641,64 @@ describe("DeckPlayer — the settings sheet's keys are its own", () => {
     expect(where()).toBe("/launch");
   });
 });
+
+// Exit and Escape when the deck is the first page in its tab (issue 19): a
+// shared link or a bookmark has no earlier entry in the app, so leaving goes
+// to the launch page instead of out of the app. Opened from the launch page,
+// leaving still goes back there.
+describe("DeckPlayer — leaving a deck that was opened directly", () => {
+  function Where() {
+    return <span data-testid="where">{useLocation().pathname}</span>;
+  }
+  function mount(initialEntries: string[]) {
+    render(
+      <MemoryRouter
+        initialEntries={initialEntries}
+        initialIndex={initialEntries.length - 1}
+      >
+        <ViewportProvider>
+          <PresenterModeProvider>
+            <VoicePreferenceProvider>
+              <Where />
+              <Routes>
+                <Route
+                  path="/deck"
+                  element={
+                    <DeckPlayer
+                      deckId="fake-deck"
+                      slides={slides}
+                      mode="audience"
+                    />
+                  }
+                />
+                <Route path="/" element={<span>launch page</span>} />
+                <Route path="/elsewhere" element={<span>elsewhere</span>} />
+              </Routes>
+            </VoicePreferenceProvider>
+          </PresenterModeProvider>
+        </ViewportProvider>
+      </MemoryRouter>,
+    );
+  }
+  const where = () => screen.getByTestId("where").textContent;
+
+  it("opened directly, the Exit control lands on the launch page", () => {
+    mount(["/deck"]);
+    fireEvent.click(screen.getByRole("button", { name: "Exit deck" }));
+    expect(where()).toBe("/");
+  });
+
+  it("opened directly, Escape lands on the launch page", () => {
+    mount(["/deck"]);
+    act(() => {
+      fireEvent.keyDown(window, { key: "Escape" });
+    });
+    expect(where()).toBe("/");
+  });
+
+  it("opened from another page in the app, Exit goes back to it", () => {
+    mount(["/elsewhere", "/deck"]);
+    fireEvent.click(screen.getByRole("button", { name: "Exit deck" }));
+    expect(where()).toBe("/elsewhere");
+  });
+});
