@@ -196,7 +196,16 @@ export function SlideRenderer({
             // This plain block wrapper makes their height: 100% resolve against
             // an auto height, so the panel grows with its copy and reads from
             // the top.
-            <div style={{ width: "100%" }}>{slide.copy}</div>
+            //
+            // overflowWrap (issue 32): on a phone the column is narrower than
+            // some single words at title size, and a long one ran past the
+            // panel's edge and lost its last letters. break-word breaks only a
+            // word that cannot fit its line, so every title that fits renders
+            // as it did; and it is set here, in the stacked branch only, so the
+            // side-by-side desktop layout is untouched.
+            <div style={{ width: "100%", overflowWrap: "break-word" }}>
+              {slide.copy}
+            </div>
           ) : (
             slide.copy
           )
