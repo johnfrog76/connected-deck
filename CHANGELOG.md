@@ -36,6 +36,12 @@ nothing and something stopped being broken.
 
 ### Fixed
 
+- **On a phone, a title word longer than the copy column wraps instead of
+  being clipped.** In the stacked layout a single long word at title size, a
+  file name like `Something.exe…`, ran past the copy panel's edge and lost its
+  last letters. A word that cannot fit its line now breaks; every title that
+  fits renders as before, and the side-by-side layout is unchanged.
+
 - **Exit and Escape go to the launch page when a deck was opened directly.** A
   deck that is the first page in its tab, opened from a shared link, a bookmark
   or a pasted address, has no earlier page in the app. Exit and Escape used to
