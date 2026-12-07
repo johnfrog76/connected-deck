@@ -36,6 +36,13 @@ nothing and something stopped being broken.
 
 ### Fixed
 
+- **Exit and Escape go to the launch page when a deck was opened directly.** A
+  deck that is the first page in its tab, opened from a shared link, a bookmark
+  or a pasted address, has no earlier page in the app. Exit and Escape used to
+  go back in the browser's history anyway, leaving the app for the previous
+  site or a blank tab. They now go to `/`. A deck opened from inside the app
+  still goes back to where it was opened from.
+
 - **Escape in the settings sheet closes the sheet and leaves the deck where it
   is.** One Escape used to close the sheet and exit the deck too. While a
   dialog or drawer is open, its keys are its own: Escape, the arrows, Space and

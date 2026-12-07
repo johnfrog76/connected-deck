@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { Slide } from "../decks/types";
 
 /**
@@ -32,6 +32,7 @@ export function useDeckController(
   exitDeck: () => void;
 } {
   const navigate = useNavigate();
+  const location = useLocation();
   // Opens where the host says, not always at 0 — the whole of the engine's
   // part in a "continue where you left off" feature. Clamped on the way in:
   // the host's number came from somewhere persistent, and a deck edited
@@ -60,10 +61,20 @@ export function useDeckController(
   // itself — otherwise it's orphaned, still listening on a BroadcastChannel for
   // a deck that's no longer running. Broadcast "deck-closed" before navigating
   // away so the notes window (which listens on the same channel) can close.
+  //
+  // A deck is often the first page in its tab: a shared link, a bookmark, a
+  // pasted address. React Router marks that first entry with the key
+  // "default", and then there is no earlier entry in the app to go back to:
+  // -1 would leave the app for the browser's previous page or a blank tab.
+  // So a deck opened directly exits to the launch page instead (issue 19).
   const exitDeck = useCallback(() => {
     channelRef.current?.postMessage({ type: "deck-closed" });
-    navigate(-1);
-  }, [navigate]);
+    if (location.key === "default") {
+      navigate("/");
+    } else {
+      navigate(-1);
+    }
+  }, [navigate, location.key]);
 
   // Read through a ref, and deliberately NOT in the reset effect's deps.
   //
